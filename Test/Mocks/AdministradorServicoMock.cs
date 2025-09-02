@@ -1,46 +1,53 @@
 using MinimalApi.Dominio.Entidades;
 using MinimalApi.Dominio.Interfaces;
-using MinimalApi.DTOs;
 
-namespace Test.Mocks;
-
-public class AdministradorServicoMock : IAdministradorServico
+namespace Test.Mocks
 {
-    private static List<Administrador> administradores = new List<Administrador>(){
-        new Administrador{
-            Id = 1,
-            Email = "adm@teste.com",
-            Senha = "123456",
-            Perfil = "Adm"
-        },
-        new Administrador{
-            Id = 2,
-            Email = "editor@teste.com",
-            Senha = "123456",
-            Perfil = "Editor"
+    public class VeiculoServicoMock : IVeiculoServico
+    {
+        private static readonly List<Veiculo> veiculos = new(){
+            new Veiculo{
+                Id = 1,
+                Ano = 2024,
+                Marca = "Honda",
+                Nome = "Civic Type R"
+            },            
+            new Veiculo{
+                Id = 2,
+                Ano = 2001,
+                Marca = "Toyota",
+                Nome = "Corola"
+            }
+        };
+
+
+
+        public void Apagar(Veiculo veiculo)
+        {
+            veiculos.Remove(veiculo);
         }
-    };
 
-    public Administrador? BuscaPorId(int id)
-    {
-        return administradores.Find(a => a.Id == id);
-    }
+        public void Atualizar(Veiculo veiculo)
+        {
+            veiculos[veiculo.Id] = veiculo;
 
-    public Administrador Incluir(Administrador administrador)
-    {
-        administrador.Id = administradores.Count() + 1;
-        administradores.Add(administrador);
+        }
 
-        return administrador;
-    }
+        public Veiculo? BuscaPorId(int id)
+        {
+            return veiculos.Find(veiculo => veiculo.Id == id);
+        }
 
-    public Administrador? Login(LoginDTO loginDTO)
-    {
-        return administradores.Find(a => a.Email == loginDTO.Email && a.Senha == loginDTO.Senha);
-    }
+        public void Incluir(Veiculo veiculo)
+        {
+            veiculo.Id = veiculos.Count + 1;
+            veiculos.Add(veiculo);
 
-    public List<Administrador> Todos(int? pagina)
-    {
-        return administradores;
+        }
+
+        public List<Veiculo> Todos(int? pagina = 1, string? nome = null, string? marca = null)
+        {
+            return veiculos;
+        }
     }
 }

@@ -1,26 +1,29 @@
 using MinimalApi.Dominio.Entidades;
 
-namespace Test.Domain.Entidades;
-
-[TestClass]
-public class AdministradorTest
+namespace Test.Domain.Entidades
 {
-    [TestMethod]
-    public void TestarGetSetPropriedades()
+    [TestClass]
+    public class VeiculosTest
     {
-        // Arrange
-        var adm = new Administrador();
+        [TestMethod]
+        public void TestMethod1()
+        {
+            // Arrange
 
-        // Act
-        adm.Id = 1;
-        adm.Email = "teste@teste.com";
-        adm.Senha = "teste";
-        adm.Perfil = "Adm";
+            Veiculo veiculo = new()
+            {
+                // Act
+                Ano = 2001,
+                Id = 1,
+                Marca = "Toyota",
+                Nome = "Corola"
+            };
 
-        // Assert
-        Assert.AreEqual(1, adm.Id);
-        Assert.AreEqual("teste@teste.com", adm.Email);
-        Assert.AreEqual("teste", adm.Senha);
-        Assert.AreEqual("Adm", adm.Perfil);
+            // Assert
+            Assert.AreEqual(1, veiculo.Id);
+            Assert.AreEqual("Toyota", veiculo.Marca);
+            Assert.AreEqual("Corola", veiculo.Nome);
+            Assert.AreEqual(2001, veiculo.Ano);
+        }
     }
 }

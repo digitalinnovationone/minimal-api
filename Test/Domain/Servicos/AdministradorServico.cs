@@ -1,71 +1,113 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
-using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using MinimalApi.Dominio.Entidades;
 using MinimalApi.Dominio.Servicos;
 using MinimalApi.Infraestrutura.Db;
 
-namespace Test.Domain.Entidades;
-
-[TestClass]
-public class AdministradorServicoTest
+namespace Test.Domain.Servicos
 {
-    private DbContexto CriarContextoDeTeste()
-    {
-        var assemblyPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-        var path = Path.GetFullPath(Path.Combine(assemblyPath ?? "", "..", "..", ".."));
-
-        var builder = new ConfigurationBuilder()
-            .SetBasePath(path ?? Directory.GetCurrentDirectory())
-            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-            .AddEnvironmentVariables();
-
-        var configuration = builder.Build();
-
-        return new DbContexto(configuration);
-    }
-
-
-    [TestMethod]
-    public void TestandoSalvarAdministrador()
+    [TestClass]
+    public class VeiculoServicoTest
     {
         // Arrange
-        var context = CriarContextoDeTeste();
-        context.Database.ExecuteSqlRaw("TRUNCATE TABLE Administradores");
+        private static DbContexto CriarContextoDeTeste()
+        {
+            var assemblyPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            var path = Path.GetFullPath(Path.Combine(assemblyPath ?? "", "..", "..", ".."));
 
-        var adm = new Administrador();
-        adm.Email = "teste@teste.com";
-        adm.Senha = "teste";
-        adm.Perfil = "Adm";
+            var builder = new ConfigurationBuilder()
+                .SetBasePath(path ?? Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                .AddEnvironmentVariables();
 
-        var administradorServico = new AdministradorServico(context);
+            var configuration = builder.Build();
 
-        // Act
-        administradorServico.Incluir(adm);
+            return new DbContexto(configuration);
+        }
 
-        // Assert
-        Assert.AreEqual(1, administradorServico.Todos(1).Count());
-    }
 
-    [TestMethod]
-    public void TestandoBuscaPorId()
-    {
-        // Arrange
-        var context = CriarContextoDeTeste();
-        context.Database.ExecuteSqlRaw("TRUNCATE TABLE Administradores");
+        private VeiculoServico servico  =  new(CriarContextoDeTeste());
 
-        var adm = new Administrador();
-        adm.Email = "teste@teste.com";
-        adm.Senha = "teste";
-        adm.Perfil = "Adm";
 
-        var administradorServico = new AdministradorServico(context);
+        [TestMethod]
+        public void TestIncluir(){
+            // Arrange
+            Veiculo veiculo = new()
+            {                
+                Ano = 2001,
+                Id = 1,
+                Marca = "Toyota",
+                Nome = "Corola"
+            };
+            // Act
+            servico.Incluir(veiculo);
 
-        // Act
-        administradorServico.Incluir(adm);
-        var admDoBanco = administradorServico.BuscaPorId(adm.Id);
+            // Assert
+            Assert.AreEqual(1, servico.Todos(1).Count);
+            servico.Apagar(veiculo);
+        }
 
-        // Assert
-        Assert.AreEqual(1, admDoBanco?.Id);
+
+        [TestMethod]
+        public void TestApagar(){
+            // Arrange
+            Veiculo veiculo = new()
+            {                
+                Ano = 2001,
+                Id = 2,
+                Marca = "Toyota",
+                Nome = "Corola"
+            };
+            // Act
+            servico.Incluir(veiculo);
+            servico.Apagar(veiculo);
+
+            // Assert
+            Assert.AreEqual(1, servico.Todos(1).Count);
+
+        }
+
+        [TestMethod]
+        public void TestAtualizar(){
+            // Arrange
+            Veiculo veiculo = new()
+            {                
+                Ano = 2024,
+                Id = 1,
+                Marca = "Renaut",
+                Nome = "Qwid"
+            };
+            // Act
+            servico.Atualizar(veiculo);
+
+            // Assert
+            Assert.AreEqual(2024, veiculo.Ano);
+            Assert.AreEqual("Renaut", veiculo.Marca);
+            Assert.AreEqual("Qwid", veiculo.Nome);
+
+
+        }
+
+        [TestMethod]
+        public void TestBuscaPorId(){
+            // Arrange
+            Veiculo veiculo = new()
+            {                
+                Ano = 2024,
+                Id = 4,
+                Marca = "GTR",
+                Nome = "Porshe"
+            };
+            // Act
+            servico.Incluir(veiculo);
+            Veiculo? veiculoDoBanco = servico.BuscaPorId(veiculo.Id);
+
+            // Assert
+            Assert.AreEqual(4, veiculoDoBanco?.Id);
+        }
     }
 }
